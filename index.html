@@ -30,7 +30,7 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .hrow .hname{font-size:6.4cqh;white-space:nowrap}
 .hname2{font-family:'Amiri',serif;font-weight:700;font-size:6.4cqh;white-space:nowrap}
 .hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:2.7cqh;letter-spacing:.35cqh;white-space:nowrap}
-#cdBox{left:28.5%;top:37%;width:42.2%;height:15.5%;justify-content:center}
+#cdBox{left:28.5%;top:37%;width:42.2%;height:12.6%;justify-content:center}
 .cdEn{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3cqh;letter-spacing:.35cqh;color:#e8c46a;margin-top:.8cqh;text-shadow:0 .15cqh 0 #3b230f}
 .cdLabel .en{color:#7ec8ff;font-size:2cqh;margin-top:.4cqh}
 #cd{height:9.5cqh;width:70%;margin:.4cqh auto;direction:ltr}
@@ -41,8 +41,8 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .tm{height:4.4cqh;width:92%;direction:ltr}
 .iq{height:5.2cqh;width:92%;direction:ltr}
 
-#dates{position:absolute;left:1.5vw;top:2vh;text-align:left;font-size:2vh;color:#f2d27a;text-shadow:0 .2vh .4vh rgba(0,0,0,.8);z-index:3}
-#dates .hj{font-family:'Amiri',serif;font-weight:700;font-size:2.6vh;color:#ffe3a3}
+#dates{position:absolute;left:28.5%;top:50.4%;width:42.2%;height:2.4%;display:flex;justify-content:center;align-items:center;gap:2.5cqh;text-align:center;font-size:1.7cqh;color:#f2d27a;text-shadow:0 .15cqh 0 #3b230f;z-index:3;white-space:nowrap;container-type:normal}
+#dates .hj{font-family:'Amiri',serif;font-weight:700;font-size:1.9cqh;color:#ffe3a3}
 #gearBtn{position:absolute;right:1.5vw;top:2vh;background:rgba(0,0,0,.45);border:.25vh solid #d9b45a;color:#f2d27a;border-radius:1.2vh;width:6vh;height:6vh;font-size:3vh;cursor:pointer;z-index:3}
 
 /* settings panel */
@@ -59,10 +59,6 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 </style>
 </head>
 <body>
-<div id="dates">
-  <div id="gDate"></div>
-  <div class="hj" id="hDate"></div>
-</div>
 <button id="gearBtn" aria-label="الإعدادات" title="الإعدادات · Settings">⚙</button>
 
 <div id="plate">
@@ -78,6 +74,10 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
     <div id="cd">--:--:--</div>
     <div class="cdEn">NEXT PRAYER IQAMA COUNTDOWN</div>
     <span id="nxN" style="display:none"></span>
+  </div>
+  <div id="dates">
+    <div id="gDate"></div>
+    <div class="hj" id="hDate"></div>
   </div>
   <div id="grid"></div>
 </div>
