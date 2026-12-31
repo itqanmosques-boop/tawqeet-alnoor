@@ -15,6 +15,7 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 /* the reference design is the plate; live text sits on top of it at the same spots */
 #plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 1456 / 825));aspect-ratio:1456/825;background:url('ref_clean.jpg') center/100% 100% no-repeat;container-type:size;overflow:hidden}
 .cover{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#headImg{position:absolute;left:13.5%;top:3.2%;width:73.2%;height:auto;z-index:2;pointer-events:none}
 #head{left:26.8%;top:19.6%;width:46%;height:10.4%}
 .seg{display:block;width:100%;height:100%}
 .segbox{height:9cqh;display:flex;justify-content:center}
@@ -25,7 +26,7 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .hrow .hname{font-size:6.4cqh;white-space:nowrap}
 .hname2{font-family:'Amiri',serif;font-weight:700;font-size:6.4cqh;white-space:nowrap}
 .hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:2.7cqh;letter-spacing:.35cqh;white-space:nowrap}
-#cdBox{left:28.5%;top:31.2%;width:42.2%;height:19.8%;justify-content:center}
+#cdBox{left:28.5%;top:37%;width:42.2%;height:15.5%;justify-content:center}
 .cdEn{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3cqh;letter-spacing:.35cqh;color:#e8c46a;margin-top:.8cqh;text-shadow:0 .15cqh 0 #3b230f}
 .cdLabel .en{color:#7ec8ff;font-size:2cqh;margin-top:.4cqh}
 #cd{height:9.5cqh;width:70%;margin:.4cqh auto;direction:ltr}
@@ -61,13 +62,7 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 <button id="gearBtn" aria-label="الإعدادات" title="الإعدادات · Settings">⚙</button>
 
 <div id="plate">
-  <div class="cover" id="head">
-    <div class="hrow">
-      <div class="hname carve-gold">مسجد النور</div>
-      <div class="hen carve-gold">MASJID AN-NUR</div>
-      <div class="hname2 carve-gold">النُّور</div>
-    </div>
-  </div>
+  <img id="headImg" src="header.jpg" alt="مسجد النور · MASJID AN-NUR">
   <div class="cover" id="cdBox">
     <div id="cd">--:--:--</div>
     <div class="cdEn">NEXT PRAYER IQAMA COUNTDOWN</div>
