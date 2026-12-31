@@ -10,15 +10,35 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-family:'Cairo',sans-serif}
 #stage{position:fixed;inset:0;background:#040814 url('bg.jpg') center/cover no-repeat}
-#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,20,.55),rgba(4,8,20,.80))}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,20,.45),rgba(4,8,20,.82))}
 #frame{position:absolute;z-index:1;inset:2.5vh 2.5vw;display:grid;grid-template-rows:auto auto 1fr auto;gap:2vh;border:.3vh solid #d9b45a;border-radius:2vh;padding:2.2vh 2.2vw;background:rgba(8,16,40,.78);box-shadow:0 0 4vh rgba(0,0,0,.6)}
-.head{display:flex;align-items:center;justify-content:space-between;gap:2vw}
-.name{text-align:center;flex:1}
-.name .ar{font-family:'Amiri',serif;font-weight:700;font-size:4.4vh;color:#f2d27a}
-.name .en{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3vh;letter-spacing:.15vw;color:#d9b45a;margin-top:.4vh}
-.app{font-size:1.8vh;color:#7ec8ff;min-width:16vw}
-.app b{display:block;font-size:2.2vh;color:#f2d27a}
-.dates{display:flex;flex-direction:column;align-items:flex-end;min-width:16vw;font-size:2vh;color:#cfe6ff}
+
+/* ---- wood header with carved name ---- */
+.head{display:grid;grid-template-columns:1fr 2.4fr 1fr;align-items:center;gap:2vw;border-radius:1.6vh;padding:1.6vh 2vw;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 9px),
+    repeating-linear-gradient(88deg,rgba(255,220,160,.05) 0 2px,transparent 2px 23px),
+    linear-gradient(180deg,#6b4423,#4a2c14 55%,#3a2210);
+  border:.35vh solid #d9b45a;box-shadow:inset 0 0 3vh rgba(0,0,0,.55),0 .6vh 2vh rgba(0,0,0,.5)}
+.dates{display:flex;flex-direction:column;gap:.6vh;font-size:2.2vh;color:#f2d27a;text-shadow:0 .2vh .4vh rgba(0,0,0,.6)}
+.dates .hj{font-family:'Amiri',serif;font-weight:700;font-size:3vh;color:#ffe3a3}
+.mosque{text-align:center;position:relative}
+.mosque .ar{font-family:'Amiri',serif;font-weight:700;font-size:8.6vh;line-height:1.15;
+  background:linear-gradient(180deg,#fff0bf,#e7b95a 45%,#b8832f);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 .3vh .5vh rgba(0,0,0,.7))}
+.mosque .orn{display:flex;align-items:center;justify-content:center;gap:1.4vw;color:#d9b45a;font-size:2.4vh;letter-spacing:.4vw}
+.mosque .orn:before,.mosque .orn:after{content:"";flex:1;max-width:14vw;height:.25vh;background:linear-gradient(90deg,transparent,#d9b45a,transparent)}
+.mosque .en{font-family:'Cairo',sans-serif;font-weight:900;font-size:2.4vh;letter-spacing:.5vw;color:#f2d27a;margin-top:.6vh}
+.gear{position:absolute;inset-inline-start:0;top:0;background:rgba(0,0,0,.25);border:.25vh solid #d9b45a;color:#f2d27a;border-radius:1.2vh;width:6vh;height:6vh;font-size:3.2vh;cursor:pointer}
+
+/* carved brand (logo + name + signature) */
+.brand{display:flex;flex-direction:column;align-items:center;gap:.4vh;direction:rtl}
+.brand .logo{width:10vh;height:10vh;filter:drop-shadow(0 .2vh .25vh rgba(255,230,180,.35)) drop-shadow(0 -.15vh .2vh rgba(0,0,0,.6))}
+.carve{color:#2a1606;font-family:'Amiri',serif;font-weight:700;text-shadow:0 .25vh 0 rgba(255,222,160,.5),0 -.22vh 0 rgba(0,0,0,.75),0 0 .4vh rgba(0,0,0,.5)}
+.brand .name{font-size:6.2vh;line-height:1.1}
+.brand .sig{font-family:'Cairo',sans-serif;font-weight:900;font-size:2.5vh;color:#2a1606;text-shadow:0 .2vh 0 rgba(255,222,160,.45),0 -.18vh 0 rgba(0,0,0,.7)}
+.brand .sig small{display:block;font-size:2vh;letter-spacing:.1vw;margin-top:.2vh}
+
 #cdWrap{text-align:center;border:.25vh solid #7ec8ff;border-radius:1.5vh;padding:1.6vh 1vw;background:rgba(10,22,56,.88)}
 .cdLabel{font-size:2.4vh;color:#cfe6ff}
 .cdLabel .en{color:#7ec8ff;font-size:2vh;margin-top:.3vh}
@@ -35,20 +55,41 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 .p.on .iq,.p.on .tm{color:#fff3cf}
 .foot{text-align:center;font-size:1.9vh;color:#d9b45a}
 .foot .en{color:#7ec8ff;margin-top:.3vh}
+
+/* settings panel */
+#setPanel{position:fixed;inset:0;z-index:5;background:rgba(2,6,16,.75);display:none;align-items:center;justify-content:center}
+#setPanel.open{display:flex}
+#setBox{width:min(70vw,640px);background:#0b1430;border:.3vh solid #d9b45a;border-radius:2vh;padding:3vh 3vw;display:flex;flex-direction:column;gap:2vh;font-size:2.4vh}
+#setBox h3{font-family:'Amiri',serif;color:#f2d27a;font-size:4vh}
+#setBox label{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+#setBox input{width:12vh;font:inherit;font-size:2.6vh;background:#040814;color:#fff;border:.2vh solid #7ec8ff;border-radius:1vh;padding:.8vh;text-align:center}
+#setBox .btns{display:flex;gap:2vw;justify-content:flex-end}
+#setBox button{font:inherit;font-size:2.4vh;padding:1vh 2.5vw;border-radius:1vh;border:.2vh solid #d9b45a;background:#d9b45a;color:#1c1404;font-weight:700;cursor:pointer}
+#setBox button.ghost{background:transparent;color:#f2d27a}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <div id="frame">
   <div class="head">
-    <div class="app"><b>توقيت النور</b>Tawqeet Al-Noor</div>
-    <div class="name">
-      <div class="ar">مسجد النور</div>
-      <div class="en">AN-NUR MOSQUE</div>
-    </div>
     <div class="dates">
       <div id="gDate"></div>
-      <div id="hDate"></div>
+      <div class="hj" id="hDate"></div>
+    </div>
+    <div class="mosque">
+      <button class="gear" id="gearBtn" aria-label="الإعدادات" title="الإعدادات · Settings">⚙</button>
+      <div class="ar">مسجد النور</div>
+      <div class="orn">✦ ✦ ✦</div>
+      <div class="en">AN-NUR MOSQUE</div>
+    </div>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b230f"/><stop offset="1" stop-color="#2a180a"/></linearGradient></defs>
+        <path d="M58 10 A38 38 0 1 0 90 68 A30 30 0 1 1 58 10 Z" fill="url(#gg)"/>
+        <polygon points="74,30 77,39 86,39 79,44 82,53 74,48 66,53 69,44 62,39 71,39" fill="#3b230f"/>
+      </svg>
+      <div class="carve name">توقيت النور</div>
+      <div class="sig">محمود الخصيبي<small>adamnet AlKhusaibi</small></div>
     </div>
   </div>
 
@@ -65,11 +106,23 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
   </div>
 </div>
 
+<div id="setPanel">
+  <div id="setBox">
+    <h3>الإعدادات · Settings</h3>
+    <label>فرق الإقامة بعد الأذان (دقيقة) <small>Iqama after adhan (min)</small>
+      <input type="number" id="sOff" min="0" max="90" step="1"></label>
+    <div class="btns">
+      <button class="ghost" id="sCancel">إلغاء · Cancel</button>
+      <button id="sSave">حفظ · Save</button>
+    </div>
+  </div>
+</div>
 <script>
 // ===== Prayer times: same calculation as Itqan (Oman Ministry method, Muscat) =====
 var OM_METHOD={f:18,i:18,adj:{dhuhr:5,asr:5,maghrib:5}};
 var LOC={lat:23.5880,lng:58.3829,tz:4};          // Muscat
-var IQAMA_OFFSET=15;                              // placeholder: minutes after adhan
+var IQAMA_OFFSET=15;                              // default minutes after adhan (changed in Settings)
+try{var _o=localStorage.getItem('tawqeet.iqOff');if(_o!==null&&isFinite(+_o))IQAMA_OFFSET=+_o;}catch(e){}
 var ORDER=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 
 // ---- Itqan calculation (copied unchanged) ----
@@ -184,6 +237,17 @@ function tick(){
   }
   T.rows.forEach(function(r,q){document.getElementById('p'+q).classList.toggle('on',q===hl);});
 }
+
+// settings
+var panel=document.getElementById('setPanel');
+document.getElementById('gearBtn').onclick=function(){document.getElementById('sOff').value=IQAMA_OFFSET;panel.classList.add('open');};
+document.getElementById('sCancel').onclick=function(){panel.classList.remove('open');};
+document.getElementById('sSave').onclick=function(){
+  var v=parseInt(document.getElementById('sOff').value,10);
+  if(!isFinite(v)||v<0||v>90){alert('أدخل رقمًا بين 0 و 90');return;}
+  try{localStorage.setItem('tawqeet.iqOff',String(v));}catch(e){}
+  location.reload();
+};
 
 var d=new Date();
 document.getElementById('gDate').textContent=d.toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Muscat'});
