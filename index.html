@@ -1,72 +1,118 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>توقيت النور</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>توقيت النور · Tawqeet Al-Noor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#050b1c;overflow:hidden}
-body{font-family:'Cairo',sans-serif;color:#fff6d6}
-#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#1b3a8a 0%,#0b1a4a 55%,#040814 100%)}
-#frame{position:absolute;inset:2.5vh 2.5vw;display:grid;grid-template-rows:auto auto 1fr;gap:2.2vh;border:.3vh solid #d9b45a;border-radius:2vh;padding:2.5vh 2.5vw;background:rgba(6,14,40,.72)}
-#name{text-align:center;font-weight:900;font-size:min(7vh,6vw);color:#f2d27a;line-height:1.2}
-#cdWrap{text-align:center;border:.25vh solid #7ec8ff;border-radius:1.5vh;padding:1.5vh 1vw;background:rgba(10,22,56,.85)}
-#cdLabel{font-weight:800;font-size:min(4.6vh,3.6vw);color:#9ed8ff}
-#cd{font-family:'Orbitron',sans-serif;font-weight:900;font-size:min(20vh,22vw);color:#ffffff;line-height:1;direction:ltr;text-shadow:0 0 2vh #5ab8ff}
-#cdSub{font-weight:800;font-size:min(4vh,3vw);color:#f2d27a}
+html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-family:'Cairo',sans-serif}
+#stage{position:fixed;inset:0;background:#040814 url('bg.jpg') center/cover no-repeat}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,20,.55),rgba(4,8,20,.80))}
+#frame{position:absolute;z-index:1;inset:2.5vh 2.5vw;display:grid;grid-template-rows:auto auto 1fr auto;gap:2vh;border:.3vh solid #d9b45a;border-radius:2vh;padding:2.2vh 2.2vw;background:rgba(8,16,40,.78);box-shadow:0 0 4vh rgba(0,0,0,.6)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+.name{text-align:center;flex:1}
+.name .ar{font-family:'Amiri',serif;font-weight:700;font-size:4.4vh;color:#f2d27a}
+.name .en{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3vh;letter-spacing:.15vw;color:#d9b45a;margin-top:.4vh}
+.app{font-size:1.8vh;color:#7ec8ff;min-width:16vw}
+.app b{display:block;font-size:2.2vh;color:#f2d27a}
+.dates{display:flex;justify-content:space-between;font-size:2vh;color:#cfe6ff}
+#cdWrap{text-align:center;border:.25vh solid #7ec8ff;border-radius:1.5vh;padding:1.6vh 1vw;background:rgba(10,22,56,.88)}
+.cdLabel{font-size:2.4vh;color:#cfe6ff}
+.cdLabel .en{color:#7ec8ff;font-size:2vh;margin-top:.3vh}
+#cd{font-family:'Orbitron',monospace;font-weight:700;font-size:10.5vh;line-height:1.05;color:#fff;direction:ltr;text-shadow:0 0 2vh #7ec8ff;margin:.4vh 0}
 #grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4vw;min-height:0;width:100%}
 .p{min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-around;border:.25vh solid #d9b45a;border-radius:1.6vh;background:linear-gradient(180deg,rgba(20,40,100,.9),rgba(8,18,50,.95));padding:1.5vh .6vw}
 .p.on{background:linear-gradient(180deg,#3a2a08,#1c1404);box-shadow:0 0 3vh #f2d27a;border-color:#fff3cf}
-.pn{font-weight:900;font-size:min(6.4vh,3.9vw);color:#f2d27a;line-height:1}
-.lb{font-weight:800;font-size:min(4vh,2.6vw);color:#c9d9ff}
-.tm{font-family:'Orbitron',sans-serif;font-weight:900;font-size:min(8vh,4.4vw);direction:ltr;line-height:1;color:#ffffff}
-.iq{font-family:'Orbitron',sans-serif;font-weight:900;font-size:min(9vh,5.2vw);direction:ltr;line-height:1;color:#ffd978}
+.pn{font-family:'Amiri',serif;font-weight:700;font-size:4.6vh;color:#f2d27a;line-height:1.1}
+.pe{font-family:'Cairo',sans-serif;font-weight:700;font-size:2vh;letter-spacing:.1vw;color:#d9b45a}
+.lb{font-size:1.9vh;color:#7ec8ff;margin-top:1vh}
+.tm{font-family:'Orbitron',monospace;font-weight:500;font-size:4.2vh;color:#fff;direction:ltr}
+.iq{font-family:'Orbitron',monospace;font-weight:700;font-size:4.4vh;color:#ffd77a;direction:ltr}
+.p.on .iq,.p.on .tm{color:#fff3cf}
+.foot{text-align:center;font-size:1.9vh;color:#d9b45a}
+.foot .en{color:#7ec8ff;margin-top:.3vh}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <div id="frame">
-  <div id="name">مسجد النور</div>
-  <div id="cdWrap">
-    <div id="cdLabel">العد التنازلي للإقامة القادمة</div>
-    <div id="cd">00:00:00</div>
-    <div id="cdSub"></div>
+  <div class="head">
+    <div class="app"><b>توقيت النور</b>Tawqeet Al-Noor</div>
+    <div class="name">
+      <div class="ar">مسجد النور</div>
+      <div class="en">AN-NUR MOSQUE</div>
+    </div>
+    <div class="dates" style="flex-direction:column;align-items:flex-end;min-width:16vw">
+      <div id="gDate"></div>
+      <div id="hDate"></div>
+    </div>
   </div>
+
+  <div id="cdWrap">
+    <div class="cdLabel">الإقامة القادمة: <span id="nxN"></span><div class="en">Next Iqama</div></div>
+    <div id="cd">--:--:--</div>
+  </div>
+
   <div id="grid"></div>
+
+  <div class="foot">
+    <div>أحسنوا الصلاة تُقبل منكم</div>
+    <div class="en">Perform prayer well and it will be accepted</div>
+  </div>
 </div>
+
 <script>
-// بيانات تجريبية: تُستبدل بمواقيت المسجد الفعلية
+// Sample times (replace with the real timetable source later)
 var DAY=[
- {n:'الفجر',e:'Fajr',a:'05:12',i:'05:35'},
- {n:'الظهر',e:'Dhuhr',a:'12:45',i:'13:00'},
- {n:'العصر',e:'Asr',a:'16:15',i:'16:30'},
- {n:'المغرب',e:'Maghrib',a:'18:50',i:'18:57'},
- {n:'العشاء',e:'Isha',a:'20:20',i:'20:40'},
- {n:'الجمعة',e:'Jumu\'ah',a:'12:30',i:'13:15'}
+ {n:'الفجر',e:'FAJR',a:'05:12',i:'05:35'},
+ {n:'الظهر',e:'DHUHR',a:'12:45',i:'13:00'},
+ {n:'العصر',e:'ASR',a:'16:15',i:'16:30'},
+ {n:'المغرب',e:'MAGHRIB',a:'18:50',i:'18:57'},
+ {n:'العشاء',e:'ISHA',a:'20:20',i:'20:40'},
+ {n:'الجمعة',e:"JUMU'AH",a:'12:30',i:'13:15'}
 ];
-function toMin(s){var p=s.split(':');return (+p[0])*60+(+p[1]);}
-function nowMin(){var q=new URLSearchParams(location.search).get('now');if(q){return toMin(q);}var d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;}
-function nowSec(){var q=new URLSearchParams(location.search).get('now');if(q){return toMin(q)*60;}var d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds();}
-function pad(n){return (n<10?'0':'')+n;}
 var grid=document.getElementById('grid');
-DAY.forEach(function(p,idx){
- var d=document.createElement('div');d.className='p';d.id='p'+idx;
- d.innerHTML='<div class="pn">'+p.n+'</div><div class="lb">'+p.e+'</div><div class="tm">'+p.a+'</div><div class="lb">الإقامة</div><div class="iq">'+p.i+'</div>';
- grid.appendChild(d);
+DAY.forEach(function(p,k){
+  var d=document.createElement('div');
+  d.className='p';d.id='p'+k;
+  d.innerHTML='<div class="pn">'+p.n+'</div><div class="pe">'+p.e+'</div>'+
+    '<div class="lb">الأذان · Adhan</div><div class="tm">'+p.a+'</div>'+
+    '<div class="lb">الإقامة · Iqama</div><div class="iq">'+p.i+'</div>';
+  grid.appendChild(d);
 });
-function tick(){
- var now=nowSec(),best=-1,bestT=0;
- for(var k=0;k<DAY.length;k++){var t=toMin(DAY[k].i)*60;if(t>now){best=k;bestT=t;break;}}
- var cd=document.getElementById('cd'),sub=document.getElementById('cdSub');
- DAY.forEach(function(_,k){document.getElementById('p'+k).classList.toggle('on',k===best);});
- if(best<0){cd.textContent='00:00:00';sub.textContent='';return;}
- var diff=bestT-now;var h=Math.floor(diff/3600),m=Math.floor(diff%3600/60),s=diff%60;
- cd.textContent=pad(h)+':'+pad(m)+':'+pad(s);
- sub.textContent='الإقامة القادمة: '+DAY[best].n+' الساعة '+DAY[best].i;
+
+function mins(t){var x=t.split(':');return +x[0]*60+ +x[1];}
+function nowMin(){
+  var q=new URLSearchParams(location.search).get('now');
+  if(q){return mins(q)*60;}
+  var d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
 }
+function pad(n){return (n<10?'0':'')+n;}
+function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return pad(h)+':'+pad(m)+':'+pad(c);}
+
+function tick(){
+  var now=nowMin();
+  // next iqama among the five daily prayers (Jumu'ah panel is shown but not counted)
+  var list=DAY.slice(0,5),best=null,bestIdx=-1;
+  for(var k=0;k<5;k++){var t=mins(list[k].i)*60;if(t>now){best=t;bestIdx=k;break;}}
+  var nxtName='';
+  if(best===null){ // after Isha: next is tomorrow's Fajr
+    best=mins(list[0].i)*60+86400; bestIdx=0;
+  }
+  nxtName=list[bestIdx].n+' · '+list[bestIdx].e;
+  document.getElementById('cd').textContent=fmt(best-now);
+  document.getElementById('nxN').textContent=nxtName;
+  // highlight the next adhan panel
+  var hl=-1;
+  for(var j=0;j<5;j++){if(mins(DAY[j].a)*60>now){hl=j;break;}}
+  for(var q=0;q<6;q++){document.getElementById('p'+q).classList.toggle('on',q===hl);}
+}
+var d=new Date();
+document.getElementById('gDate').textContent=d.toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+try{document.getElementById('hDate').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(d);}catch(e){}
 tick();setInterval(tick,1000);
 </script>
 </body>
