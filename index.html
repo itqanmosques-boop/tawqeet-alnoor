@@ -24,11 +24,11 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .cdLabel .en{color:#7ec8ff;font-size:2cqh;margin-top:.4cqh}
 #cd{height:9.5cqh;width:70%;margin:.4cqh auto;direction:ltr}
 .p{position:absolute;top:53.1%;height:33.2%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:1cqh .4cqh}
-.pn{font-family:'Amiri',serif;font-weight:700;font-size:4.6cqh;color:#f2d27a;line-height:1.1}
-.pe{font-family:'Cairo',sans-serif;font-weight:700;font-size:2cqh;letter-spacing:.2cqh;color:#d9b45a}
-.lb{font-size:2cqh;color:#7ec8ff}
-.tm{height:5.2cqh;width:86%;direction:ltr}
-.iq{height:6.4cqh;width:86%;direction:ltr}
+.pn{font-family:'Amiri',serif;font-weight:700;font-size:3.6cqh;color:#f2d27a;line-height:1.1;white-space:nowrap}
+.pe{font-family:'Cairo',sans-serif;font-weight:700;font-size:1.7cqh;letter-spacing:.1cqh;color:#d9b45a}
+.lb{font-size:1.6cqh;color:#7ec8ff;white-space:nowrap}
+.tm{height:4.4cqh;width:92%;direction:ltr}
+.iq{height:5.2cqh;width:92%;direction:ltr}
 
 #dates{position:absolute;left:1.5vw;top:2vh;text-align:left;font-size:2vh;color:#f2d27a;text-shadow:0 .2vh .4vh rgba(0,0,0,.8);z-index:3}
 #dates .hj{font-family:'Amiri',serif;font-weight:700;font-size:2.6vh;color:#ffe3a3}
@@ -167,6 +167,7 @@ function mins(t){var x=t.split(':');return +x[0]*60+ +x[1];}
 var BASE=[
  {k:'fajr',   n:'الفجر',  e:'FAJR'},
  {k:'sunrise',n:'الشروق', e:'SUNRISE'},
+ {k:'duha',   n:'الضحى',  e:'DUHA'},
  {k:'dhuhr',  n:'الظهر',  e:'DHUHR'},
  {k:'asr',    n:'العصر',  e:'ASR'},
  {k:'maghrib',n:'المغرب', e:'MAGHRIB'},
@@ -178,9 +179,9 @@ function buildToday(){
   var M=compute(p.year,p.month,p.day,LOC.lat,LOC.lng,OM_METHOD,LOC.tz,false);
   var fri=new Date(Date.UTC(p.year,p.month-1,p.day)).getUTCDay()===5;
   var list=BASE.map(function(b){
-    var a=M[b.k];
+    var a=(b.k==='duha')?M.sunrise+15:M[b.k];
     var row={k:b.k,n:b.n,e:b.e,am:a};
-    if(b.k!=='sunrise'){row.im=a+IQAMA_OFF[b.k];}
+    if(b.k!=='sunrise'&&b.k!=='duha'){row.im=a+IQAMA_OFF[b.k];}
     return row;
   });
   if(fri){ // Friday: Dhuhr becomes Jumu'ah
@@ -195,13 +196,14 @@ var grid=document.getElementById('grid');
 var T=buildToday();
 T.rows.forEach(function(r,idx){
   var d=document.createElement('div');
-  d.className='p'+(r.k==='sunrise'?' sun':'');d.id='p'+idx;
-  var SL=[{l:13.5,w:10.9},{l:25.4,w:11.3},{l:37.6,w:11.2},{l:50,w:11.3},{l:62.6,w:10.9},{l:74.5,w:11.3}][idx];
-  d.style.left=SL.l+'%';d.style.width=SL.w+'%';
-  var iq=(r.k!=='sunrise')
+  d.className='p'+((r.im==null)?' sun':'');d.id='p'+idx;
+  // seven columns spread across the same width as the approved plate
+  var N=T.rows.length,GAP=0.7,SPAN=72.3,CW=(SPAN-GAP*(N-1))/N;
+  d.style.left=(13.5+idx*(CW+GAP))+'%';d.style.width=CW+'%';
+  var iq=(r.im!=null)
     ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+sevenSeg(fmtMin(r.im),'#ffd77a')+'</div>'
     : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>';
-  var adLabel=r.k==='sunrise'?'الشروق · Sunrise':'الأذان · Adhan';
+  var adLabel=r.k==='sunrise'?'الشروق · Sunrise':(r.k==='duha'?'الضحى · Duha':'الأذان · Adhan');
   d.innerHTML='<div class="pn">'+r.n+'</div><div class="pe">'+r.e+'</div>'+
     '<div class="lb">'+adLabel+'</div><div class="tm">'+sevenSeg(fmtMin(r.am),'#ffffff')+'</div>'+iq;
   grid.appendChild(d);
@@ -214,7 +216,7 @@ function nowSec(){
 }
 function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return pad(h)+':'+pad(m)+':'+pad(c);}
 
-var PR=T.rows.filter(function(r){return r.k!=='sunrise';});
+var PR=T.rows.filter(function(r){return r.im!=null;});
 
 function tick(){
   var now=nowSec(),best=null,bestIdx=-1;
@@ -225,7 +227,7 @@ function tick(){
 
   var hl=null;
   for(var j=0;j<T.rows.length;j++){
-    if(T.rows[j].k==='sunrise'){continue;}
+    if(T.rows[j].im==null){continue;}
     if(T.rows[j].am*60>now){hl=j;break;}
   }
   T.rows.forEach(function(r,q){document.getElementById('p'+q).classList.toggle('on',q===hl);});
