@@ -66,67 +66,128 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 </div>
 
 <script>
-// Sample times (placeholders; replace with the real timetable source later)
-var BASE=[
- {k:'fajr',   n:'الفجر',   e:'FAJR',    a:'05:12', i:'05:35'},
- {k:'shuruq', n:'الشروق',  e:'SUNRISE', a:'06:25'},
- {k:'dhuhr',  n:'الظهر',   e:'DHUHR',   a:'12:45', i:'13:00'},
- {k:'asr',    n:'العصر',   e:'ASR',     a:'16:15', i:'16:30'},
- {k:'maghrib',n:'المغرب',  e:'MAGHRIB', a:'18:50', i:'18:57'},
- {k:'isha',   n:'العشاء',  e:'ISHA',    a:'20:20', i:'20:40'}
-];
-var JUMUAH={k:'dhuhr',n:'الجمعة',e:"JUMU'AH",a:'12:30',i:'13:15'};
+// ===== Prayer times: same calculation as Itqan (Oman Ministry method, Muscat) =====
+var OM_METHOD={f:18,i:18,adj:{dhuhr:5,asr:5,maghrib:5}};
+var LOC={lat:23.5880,lng:58.3829,tz:4};          // Muscat
+var IQAMA_OFFSET=15;                              // placeholder: minutes after adhan
+var ORDER=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 
-function todayList(){
-  var fri=new Date().getDay()===5;   // Friday: Dhuhr becomes Jumu'ah
-  return BASE.map(function(p){return (fri&&p.k==='dhuhr')?JUMUAH:p;});
+// ---- Itqan calculation (copied unchanged) ----
+function rad(d){return d*Math.PI/180}function deg(r){return r*180/Math.PI}
+function fix(a,b){a=a-b*Math.floor(a/b);return a<0?a+b:a}
+function julian(y,m,d){if(m<=2){y--;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunPos(jd){var D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*Math.sin(rad(g))+.020*Math.sin(rad(2*g)),360),e=23.439-.00000036*D,RA=deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15;return{decl:deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))),eqt:q/15-fix(RA,24)}}
+function ieWrap(x){return ((x%1440)+1440)%1440}
+function ieSun(ms){var n=(ms-Date.UTC(2000,0,1,12))/86400000;var L=((280.460+0.9856474*n)%360+360)%360;var g=(((357.528+0.9856003*n)%360+360)%360)*Math.PI/180;var lam=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*Math.PI/180;var eps=(23.439-0.0000004*n)*Math.PI/180;var dec=Math.asin(Math.sin(eps)*Math.sin(lam));var ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));var e=L-ra*180/Math.PI;e=((e+180)%360+360)%360-180;return{dec:dec,eot:4*e}}
+function ieHA(lat,dec,alt){var p=lat*Math.PI/180,a=alt*Math.PI/180;var c=(Math.sin(a)-Math.sin(p)*Math.sin(dec))/(Math.cos(p)*Math.cos(dec));if(c>1||c<-1)return null;return Math.acos(c)*180/Math.PI}
+function ieAsrAlt(lat,dec,t){return Math.atan(1/(t+Math.tan(Math.abs(lat*Math.PI/180-dec))))*180/Math.PI}
+function ieSolve(dayMs,lon,tz,lat,fn,sign){var ut=12-tz-lon/15+sign*6,res=null;for(var i=0;i<4;i++){var s=ieSun(dayMs+ut*3600000);var tr=12-lon/15-s.eot/60;var H=fn(lat,s.dec);if(H===null){if(i===3)return null;continue}ut=tr+sign*H/15;res=ut}return res+tz}
+function ieTransit(dayMs,lon,tz){var ut=12-lon/15;for(var i=0;i<3;i++){var s=ieSun(dayMs+ut*3600000);ut=12-lon/15-s.eot/60}return ut+tz}
+function ieTimes(lat,lon,tz,y,m,d,M,ram){
+ var dayMs=Date.UTC(y,m-1,d),im=(ram&&M.imR)||M.im,mg=M.mg||.833,asrF=M.asr||1,o={};
+ o.dhuhr=ieTransit(dayMs,lon,tz)*60;
+ var f=function(fn,sg){var h=ieSolve(dayMs,lon,tz,lat,fn,sg);return h==null?null:h*60};
+ o.fajr=f(function(la,dc){return ieHA(la,dc,-M.f)},-1);
+ o.sunrise=f(function(la,dc){return ieHA(la,dc,-.833)},-1);
+ o.asr=f(function(la,dc){return ieHA(la,dc,ieAsrAlt(la,dc,asrF))},1);
+ o.maghrib=f(function(la,dc){return ieHA(la,dc,-mg)},1);
+ o.sunset=f(function(la,dc){return ieHA(la,dc,-.833)},1);
+ o.isha=im?(o.sunset==null?null:o.sunset+im):f(function(la,dc){return ieHA(la,dc,-M.i)},1);
+ return o;
+}
+function compute(y,m,d,lat,lng,M,tz,ramadan){
+ var t=ieTimes(lat,lng,tz,y,m,d,M,ramadan);
+ if((t.sunset==null||t.sunrise==null)&&Math.abs(lat)>48.5) return compute(y,m,d,lat>0?48.5:-48.5,lng,M,tz,ramadan);// polar day/night: nearest-latitude rule
+ var r={fajr:t.fajr,sunrise:t.sunrise,dhuhr:t.dhuhr,asr:t.asr,maghrib:(t.maghrib==null?t.sunset:t.maghrib),isha:t.isha};// maghrib angle not reached (grazing): use sunset
+ if(r.sunset==null)r.sunset=null;
+ var dayLen=(t.sunset!=null&&t.sunrise!=null)?ieWrap(t.sunset-t.sunrise):null;
+ if(dayLen!=null){var night=1440-dayLen;
+  if(r.fajr==null) r.fajr=t.sunrise-night/7;// high-latitude: 1/7 of night
+  if(r.isha==null) r.isha=t.sunset+night/7;
+ }
+ var o={};ORDER.forEach(function(k){var v=r[k];o[k]=v==null?NaN:Math.round(ieWrap(v)+((M.adj||{})[k]||0))});return o;
 }
 
-var P=todayList();
+
+// ---- time helpers ----
+function omanParts(){
+  var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Muscat',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(new Date());
+  var o={};f.forEach(function(p){o[p.type]=+p.value;});
+  return o;
+}
+function pad(n){return (n<10?'0':'')+n;}
+function fmtMin(min){min=((min%1440)+1440)%1440;return pad(Math.floor(min/60))+':'+pad(min%60);}
+function mins(t){var x=t.split(':');return +x[0]*60+ +x[1];}
+
+// base list (names and placeholder iqama are filled from computed adhan times)
+var BASE=[
+ {k:'fajr',   n:'الفجر',  e:'FAJR'},
+ {k:'sunrise',n:'الشروق', e:'SUNRISE'},
+ {k:'dhuhr',  n:'الظهر',  e:'DHUHR'},
+ {k:'asr',    n:'العصر',  e:'ASR'},
+ {k:'maghrib',n:'المغرب', e:'MAGHRIB'},
+ {k:'isha',   n:'العشاء', e:'ISHA'}
+];
+
+function buildToday(){
+  var p=omanParts();
+  var M=compute(p.year,p.month,p.day,LOC.lat,LOC.lng,OM_METHOD,LOC.tz,false);
+  var fri=new Date(Date.UTC(p.year,p.month-1,p.day)).getUTCDay()===5;
+  var list=BASE.map(function(b){
+    var a=M[b.k];
+    var row={k:b.k,n:b.n,e:b.e,am:a};
+    if(b.k!=='sunrise'){row.im=a+IQAMA_OFFSET;}
+    return row;
+  });
+  if(fri){ // Friday: Dhuhr becomes Jumu'ah
+    for(var i=0;i<list.length;i++){
+      if(list[i].k==='dhuhr'){list[i]={k:'dhuhr',n:'الجمعة',e:"JUMU'AH",am:list[i].am,im:list[i].im};}
+    }
+  }
+  return {rows:list,sec:p.hour*3600+p.minute*60+p.second};
+}
+
 var grid=document.getElementById('grid');
-P.forEach(function(p,idx){
+var T=buildToday();
+T.rows.forEach(function(r,idx){
   var d=document.createElement('div');
-  d.className='p'+(p.k==='shuruq'?' sun':'');d.id='p'+idx;
-  var iq=p.i
-    ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+p.i+'</div>'
+  d.className='p'+(r.k==='sunrise'?' sun':'');d.id='p'+idx;
+  var iq=(r.k!=='sunrise')
+    ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+fmtMin(r.im)+'</div>'
     : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>';
-  var adLabel=p.k==='shuruq'?'الشروق · Sunrise':'الأذان · Adhan';
-  d.innerHTML='<div class="pn">'+p.n+'</div><div class="pe">'+p.e+'</div>'+
-    '<div class="lb">'+adLabel+'</div><div class="tm">'+p.a+'</div>'+iq;
+  var adLabel=r.k==='sunrise'?'الشروق · Sunrise':'الأذان · Adhan';
+  d.innerHTML='<div class="pn">'+r.n+'</div><div class="pe">'+r.e+'</div>'+
+    '<div class="lb">'+adLabel+'</div><div class="tm">'+fmtMin(r.am)+'</div>'+iq;
   grid.appendChild(d);
 });
 
-function mins(t){var x=t.split(':');return +x[0]*60+ +x[1];}
 function nowSec(){
   var q=new URLSearchParams(location.search).get('now');
   if(q){return mins(q)*60;}
-  var d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+  return T.sec;
 }
-function pad(n){return (n<10?'0':'')+n;}
 function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return pad(h)+':'+pad(m)+':'+pad(c);}
 
-// prayers that have an iqama (Shuruq excluded)
-var PR=P.filter(function(p){return !!p.i;});
+var PR=T.rows.filter(function(r){return r.k!=='sunrise';});
 
 function tick(){
   var now=nowSec(),best=null,bestIdx=-1;
-  for(var k=0;k<PR.length;k++){var t=mins(PR[k].i)*60;if(t>now){best=t;bestIdx=k;break;}}
-  if(best===null){best=mins(PR[0].i)*60+86400;bestIdx=0;} // after Isha: tomorrow's Fajr
+  for(var k=0;k<PR.length;k++){var t=PR[k].im*60;if(t>now){best=t;bestIdx=k;break;}}
+  if(best===null){best=PR[0].im*60+86400;bestIdx=0;}   // after Isha: tomorrow's Fajr
   document.getElementById('cd').textContent=fmt(best-now);
   document.getElementById('nxN').textContent=PR[bestIdx].n+' · '+PR[bestIdx].e;
 
-  // highlight the next adhan among prayers with iqama
   var hl=null;
-  for(var j=0;j<P.length;j++){
-    if(!P[j].i){continue;}
-    if(mins(P[j].a)*60>now){hl=j;break;}
+  for(var j=0;j<T.rows.length;j++){
+    if(T.rows[j].k==='sunrise'){continue;}
+    if(T.rows[j].am*60>now){hl=j;break;}
   }
-  P.forEach(function(p,q){document.getElementById('p'+q).classList.toggle('on',q===hl);});
+  T.rows.forEach(function(r,q){document.getElementById('p'+q).classList.toggle('on',q===hl);});
 }
 
 var d=new Date();
-document.getElementById('gDate').textContent=d.toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-try{document.getElementById('hDate').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(d);}catch(e){}
+document.getElementById('gDate').textContent=d.toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Muscat'});
+try{document.getElementById('hDate').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Muscat'}).format(d);}catch(e){}
 tick();setInterval(tick,1000);
 </script>
 </body>
