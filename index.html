@@ -67,8 +67,8 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 
 <div id="plate">
   <div id="hdr">
-    <img src="header_clean.jpg" alt="">
-    <div class="band">
+    <img id="hdrPic" src="header.jpg" alt="مسجد النور · MASJID AN-NUR">
+    <div class="band" id="bandLive" style="display:none">
       <span class="hn carve-gold" id="nSh">النُّور</span>
       <span class="hn en carve-gold" id="nEn">MASJID AN-NUR</span>
       <span class="hn carve-gold" id="nAr">مسجد النور</span>
@@ -270,6 +270,7 @@ try{var _n=JSON.parse(localStorage.getItem('tawqeet.name')||'null');if(_n)for(va
 document.getElementById('nAr').textContent=NAME.ar;
 document.getElementById('nEn').textContent=NAME.en;
 document.getElementById('nSh').textContent=NAME.sh;
+if(NAME.ar!=='مسجد النور'||NAME.en!=='MASJID AN-NUR'||NAME.sh!=='النُّور'){document.getElementById('hdrPic').style.display='none';document.getElementById('bandLive').style.display='flex';}
 var panel=document.getElementById('setPanel');
 document.getElementById('gearBtn').onclick=function(){for(var k in IQAMA_OFF){document.getElementById('o_'+k).value=IQAMA_OFF[k];}document.getElementById('n_ar').value=NAME.ar;document.getElementById('n_en').value=NAME.en;document.getElementById('n_sh').value=NAME.sh;panel.classList.add('open');};
 document.getElementById('sCancel').onclick=function(){panel.classList.remove('open');};
