@@ -199,7 +199,8 @@ T.rows.forEach(function(r,idx){
   d.className='p'+((r.im==null)?' sun':'');d.id='p'+idx;
   // seven columns spread across the same width as the approved plate
   var N=T.rows.length,GAP=0.7,SPAN=72.3,CW=(SPAN-GAP*(N-1))/N;
-  d.style.left=(13.5+idx*(CW+GAP))+'%';d.style.width=CW+'%';
+  // right-to-left order: Fajr is the rightmost column
+  d.style.left=(13.5+(N-1-idx)*(CW+GAP))+'%';d.style.width=CW+'%';
   var iq=(r.im!=null)
     ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+sevenSeg(fmtMin(r.im),'#ffd77a')+'</div>'
     : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>';
