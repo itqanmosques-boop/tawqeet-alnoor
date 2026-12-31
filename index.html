@@ -21,7 +21,10 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .segbox.sm{height:5cqh}
 .segbox.sm2{height:6.2cqh}
 .hname{font-family:'Amiri',serif;font-weight:700;font-size:6.6cqh;line-height:1.1;padding-top:.6cqh}
-.hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:2cqh;letter-spacing:.6cqh;margin-top:.4cqh}
+.hrow{display:grid;grid-template-columns:1fr 1.05fr 1fr;align-items:center;width:100%;height:100%;padding:0 1cqh;text-align:center}
+.hrow .hname{font-size:6.4cqh;white-space:nowrap}
+.hname2{font-family:'Amiri',serif;font-weight:700;font-size:6.4cqh;white-space:nowrap}
+.hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:2.7cqh;letter-spacing:.35cqh;white-space:nowrap}
 #cdBox{left:28.5%;top:31.2%;width:42.2%;height:19.8%;justify-content:center}
 .cdEn{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3cqh;letter-spacing:.35cqh;color:#e8c46a;margin-top:.8cqh;text-shadow:0 .15cqh 0 #3b230f}
 .cdLabel .en{color:#7ec8ff;font-size:2cqh;margin-top:.4cqh}
@@ -59,8 +62,11 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 
 <div id="plate">
   <div class="cover" id="head">
-    <div class="hname carve-gold">مسجد النور</div>
-    <div class="hen carve-gold">AN-NUR MOSQUE</div>
+    <div class="hrow">
+      <div class="hname carve-gold">مسجد النور</div>
+      <div class="hen carve-gold">MASJID AN-NUR</div>
+      <div class="hname2 carve-gold">النُّور</div>
+    </div>
   </div>
   <div class="cover" id="cdBox">
     <div id="cd">--:--:--</div>
