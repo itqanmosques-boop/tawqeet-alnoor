@@ -194,17 +194,22 @@ function buildToday(){
 
 var grid=document.getElementById('grid');
 var T=buildToday();
-T.rows.forEach(function(r,idx){
+// Six columns, exactly the approved plate. Duha is shown inside the Sunrise column.
+var COLS=T.rows.filter(function(r){return r.k!=='duha';});
+var DUHA=T.rows.filter(function(r){return r.k==='duha';})[0];
+var SL=[{l:13.5,w:10.9},{l:25.4,w:11.3},{l:37.6,w:11.2},{l:50,w:11.3},{l:62.6,w:10.9},{l:74.5,w:11.3}];
+// right-to-left order: Fajr is the rightmost column of the plate
+COLS.forEach(function(r,idx){
   var d=document.createElement('div');
   d.className='p'+((r.im==null)?' sun':'');d.id='p'+idx;
-  // seven columns spread across the same width as the approved plate
-  var N=T.rows.length,GAP=0.7,SPAN=72.3,CW=(SPAN-GAP*(N-1))/N;
-  // right-to-left order: Fajr is the rightmost column
-  d.style.left=(13.5+(N-1-idx)*(CW+GAP))+'%';d.style.width=CW+'%';
+  var slot=SL[COLS.length-1-idx];
+  d.style.left=slot.l+'%';d.style.width=slot.w+'%';
   var iq=(r.im!=null)
     ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+sevenSeg(fmtMin(r.im),'#ffd77a')+'</div>'
-    : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>';
-  var adLabel=r.k==='sunrise'?'الشروق · Sunrise':(r.k==='duha'?'الضحى · Duha':'الأذان · Adhan');
+    : (r.k==='sunrise' && DUHA
+        ? '<div class="lb">الضحى · Duha</div><div class="tm">'+sevenSeg(fmtMin(DUHA.am),'#ffffff')+'</div>'
+        : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>');
+  var adLabel=r.k==='sunrise'?'الشروق · Sunrise':'الأذان · Adhan';
   d.innerHTML='<div class="pn">'+r.n+'</div><div class="pe">'+r.e+'</div>'+
     '<div class="lb">'+adLabel+'</div><div class="tm">'+sevenSeg(fmtMin(r.am),'#ffffff')+'</div>'+iq;
   grid.appendChild(d);
@@ -231,7 +236,7 @@ function tick(){
     if(T.rows[j].im==null){continue;}
     if(T.rows[j].am*60>now){hl=j;break;}
   }
-  T.rows.forEach(function(r,q){document.getElementById('p'+q).classList.toggle('on',q===hl);});
+  COLS.forEach(function(r,q){document.getElementById('p'+q).classList.toggle('on',T.rows[hl]===r);});
 }
 
 // settings
