@@ -9,6 +9,9 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:'Cairo',sans-serif}
+
+/* carved gold: same engraved look as the ornaments on the arch */
+.carve-gold{background:linear-gradient(180deg,#fff9dc 0%,#f5d27a 45%,#c08a34 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .18cqh 0 #3b230f) drop-shadow(0 -.12cqh 0 rgba(255,236,180,.55)) drop-shadow(0 0 .5cqh rgba(0,0,0,.6))}
 /* the reference design is the plate; live text sits on top of it at the same spots */
 #plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 1456 / 825));aspect-ratio:1456/825;background:url('ref_clean.jpg') center/100% 100% no-repeat;container-type:size;overflow:hidden}
 .cover{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -17,15 +20,15 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .segbox{height:9cqh;display:flex;justify-content:center}
 .segbox.sm{height:5cqh}
 .segbox.sm2{height:6.2cqh}
-.hname{font-family:'Amiri',serif;font-weight:700;font-size:6.2cqh;color:#f2d27a;line-height:1;text-shadow:0 .3cqh .6cqh rgba(0,0,0,.6)}
-.hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:1.9cqh;letter-spacing:.6cqh;color:#d9b45a;margin-top:.6cqh}
+.hname{font-family:'Amiri',serif;font-weight:700;font-size:6.6cqh;line-height:1.1;padding-top:.6cqh}
+.hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:2cqh;letter-spacing:.6cqh;margin-top:.4cqh}
 #cdBox{left:28.5%;top:31.2%;width:42.2%;height:19.8%;justify-content:center}
-.cdEn{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3cqh;letter-spacing:.35cqh;color:#e8c46a;margin-top:.8cqh}
+.cdEn{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3cqh;letter-spacing:.35cqh;color:#e8c46a;margin-top:.8cqh;text-shadow:0 .15cqh 0 #3b230f}
 .cdLabel .en{color:#7ec8ff;font-size:2cqh;margin-top:.4cqh}
 #cd{height:9.5cqh;width:70%;margin:.4cqh auto;direction:ltr}
 .p{position:absolute;top:53.1%;height:33.2%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:1cqh .4cqh}
-.pn{font-family:'Amiri',serif;font-weight:700;font-size:3.6cqh;color:#f2d27a;line-height:1.1;white-space:nowrap}
-.pe{font-family:'Cairo',sans-serif;font-weight:700;font-size:1.7cqh;letter-spacing:.1cqh;color:#d9b45a}
+.pn{font-family:'Amiri',serif;font-weight:700;font-size:3.8cqh;line-height:1.1;white-space:nowrap}
+.pe{font-family:'Cairo',sans-serif;font-weight:700;font-size:1.7cqh;letter-spacing:.1cqh;color:#d9b45a;text-shadow:0 .15cqh 0 #3b230f}
 .lb{font-size:1.6cqh;color:#7ec8ff;white-space:nowrap}
 .tm{height:4.4cqh;width:92%;direction:ltr}
 .iq{height:5.2cqh;width:92%;direction:ltr}
@@ -56,8 +59,8 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 
 <div id="plate">
   <div class="cover" id="head">
-    <div class="hname">مسجد النور</div>
-    <div class="hen">AN-NUR MOSQUE</div>
+    <div class="hname carve-gold">مسجد النور</div>
+    <div class="hen carve-gold">AN-NUR MOSQUE</div>
   </div>
   <div class="cover" id="cdBox">
     <div id="cd">--:--:--</div>
@@ -216,7 +219,7 @@ COLS.forEach(function(r,idx){
         ? '<div class="lb">الضحى · Duha</div><div class="tm">'+sevenSeg(fmtMin(DUHA.am),'#ffffff')+'</div>'
         : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>');
   var adLabel=r.k==='sunrise'?'الشروق · Sunrise':'الأذان · Adhan';
-  d.innerHTML='<div class="pn">'+r.n+'</div><div class="pe">'+r.e+'</div>'+
+  d.innerHTML='<div class="pn carve-gold">'+r.n+'</div><div class="pe">'+r.e+'</div>'+
     '<div class="lb">'+adLabel+'</div><div class="tm">'+sevenSeg(fmtMin(r.am),'#ffffff')+'</div>'+iq;
   grid.appendChild(d);
 });
