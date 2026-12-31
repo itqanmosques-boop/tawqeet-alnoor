@@ -10,24 +10,26 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:'Cairo',sans-serif}
 /* the reference design is the plate; live text sits on top of it at the same spots */
-#plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 1456 / 825));aspect-ratio:1456/825;background:url('ref.jpg') center/100% 100% no-repeat;container-type:size;overflow:hidden}
-.cover{position:absolute;background:linear-gradient(180deg,#0b1a3d,#081232);border:.3cqh solid #d9b45a;border-radius:1cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 1456 / 825));aspect-ratio:1456/825;background:url('ref_clean.jpg') center/100% 100% no-repeat;container-type:size;overflow:hidden}
+.cover{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #head{left:26.8%;top:19.6%;width:46%;height:10.4%}
+.seg{display:block;width:100%;height:100%}
+.segbox{height:9cqh;display:flex;justify-content:center}
+.segbox.sm{height:5cqh}
+.segbox.sm2{height:6.2cqh}
 .hname{font-family:'Amiri',serif;font-weight:700;font-size:6.2cqh;color:#f2d27a;line-height:1;text-shadow:0 .3cqh .6cqh rgba(0,0,0,.6)}
 .hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:1.9cqh;letter-spacing:.6cqh;color:#d9b45a;margin-top:.6cqh}
-#cdBox{left:28.5%;top:31.2%;width:42.2%;height:19.8%}
+#cdBox{left:28.5%;top:31.2%;width:42.2%;height:19.8%;justify-content:center}
 .cdLabel{font-size:2.4cqh;color:#cfe6ff}
 .cdLabel .en{color:#7ec8ff;font-size:2cqh;margin-top:.4cqh}
-#cd{font-family:'Orbitron',monospace;font-weight:700;font-size:9.5cqh;line-height:1.05;color:#fff;direction:ltr;text-shadow:0 0 1.6cqh #7ec8ff;margin:.4cqh 0}
-.p{position:absolute;top:53.1%;height:33.2%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;background:linear-gradient(180deg,#0c1d47,#071231);border:.3cqh solid #d9b45a;border-radius:1.2cqh;padding:1cqh .4cqh}
-.p.on{background:linear-gradient(180deg,#3a2a08,#1c1404);box-shadow:0 0 2.5cqh #f2d27a;border-color:#fff3cf}
-.p.sun{border-color:#7ec8ff}
+#cd{height:9.5cqh;width:70%;margin:.4cqh auto;direction:ltr}
+.p{position:absolute;top:53.1%;height:33.2%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:1cqh .4cqh}
 .pn{font-family:'Amiri',serif;font-weight:700;font-size:4.6cqh;color:#f2d27a;line-height:1.1}
 .pe{font-family:'Cairo',sans-serif;font-weight:700;font-size:2cqh;letter-spacing:.2cqh;color:#d9b45a}
 .lb{font-size:2cqh;color:#7ec8ff}
-.tm{font-family:'Orbitron',monospace;font-weight:500;font-size:4.2cqh;color:#fff;direction:ltr}
-.iq{font-family:'Orbitron',monospace;font-weight:700;font-size:4.8cqh;color:#ffd77a;direction:ltr}
-.p.on .iq,.p.on .tm{color:#fff3cf}
+.tm{height:5.2cqh;width:86%;direction:ltr}
+.iq{height:6.4cqh;width:86%;direction:ltr}
+
 #dates{position:absolute;left:1.5vw;top:2vh;text-align:left;font-size:2vh;color:#f2d27a;text-shadow:0 .2vh .4vh rgba(0,0,0,.8);z-index:3}
 #dates .hj{font-family:'Amiri',serif;font-weight:700;font-size:2.6vh;color:#ffe3a3}
 #gearBtn{position:absolute;right:1.5vw;top:2vh;background:rgba(0,0,0,.45);border:.25vh solid #d9b45a;color:#f2d27a;border-radius:1.2vh;width:6vh;height:6vh;font-size:3vh;cursor:pointer;z-index:3}
@@ -124,6 +126,33 @@ function compute(y,m,d,lat,lng,M,tz,ramadan){
 }
 
 
+
+// 7-segment digits (drawn as SVG so the look is exact at any size)
+var SEGMAP={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'};
+function sevenSeg(txt,color){
+  var W=40,H=64,T=7,G=12,MID=(H-T)/2,x=0,out='';
+  function r(x0,y0,w,h){return '<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" rx="2"/>';}
+  for(var i=0;i<txt.length;i++){
+    var ch=txt.charAt(i);
+    if(ch===':'){
+      out+='<circle cx="'+(x+8)+'" cy="'+(H*0.33)+'" r="4.5"/><circle cx="'+(x+8)+'" cy="'+(H*0.67)+'" r="4.5"/>';
+      x+=18;continue;
+    }
+    var m=SEGMAP[ch]||'';
+    var g='';
+    if(m.indexOf('a')>=0) g+=r(x+T,0,W-2*T,T);
+    if(m.indexOf('b')>=0) g+=r(x+W-T,T,T,MID-T);
+    if(m.indexOf('c')>=0) g+=r(x+W-T,MID+T,T,H-MID-2*T);
+    if(m.indexOf('d')>=0) g+=r(x+T,H-T,W-2*T,T);
+    if(m.indexOf('e')>=0) g+=r(x,MID+T,T,H-MID-2*T);
+    if(m.indexOf('f')>=0) g+=r(x,T,T,MID-T);
+    if(m.indexOf('g')>=0) g+=r(x+T,MID,W-2*T,T);
+    out+=g; x+=W+G;
+  }
+  var vw=x-G;
+  return '<svg class="seg" viewBox="0 0 '+vw+' '+H+'" preserveAspectRatio="xMidYMid meet" style="fill:'+color+'">'+out+'</svg>';
+}
+
 // ---- time helpers ----
 function omanParts(){
   var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Muscat',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(new Date());
@@ -170,11 +199,11 @@ T.rows.forEach(function(r,idx){
   var SL=[{l:13.5,w:10.9},{l:25.4,w:11.3},{l:37.6,w:11.2},{l:50,w:11.3},{l:62.6,w:10.9},{l:74.5,w:11.3}][idx];
   d.style.left=SL.l+'%';d.style.width=SL.w+'%';
   var iq=(r.k!=='sunrise')
-    ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+fmtMin(r.im)+'</div>'
+    ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+sevenSeg(fmtMin(r.im),'#ffd77a')+'</div>'
     : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>';
   var adLabel=r.k==='sunrise'?'الشروق · Sunrise':'الأذان · Adhan';
   d.innerHTML='<div class="pn">'+r.n+'</div><div class="pe">'+r.e+'</div>'+
-    '<div class="lb">'+adLabel+'</div><div class="tm">'+fmtMin(r.am)+'</div>'+iq;
+    '<div class="lb">'+adLabel+'</div><div class="tm">'+sevenSeg(fmtMin(r.am),'#ffffff')+'</div>'+iq;
   grid.appendChild(d);
 });
 
@@ -191,7 +220,7 @@ function tick(){
   var now=nowSec(),best=null,bestIdx=-1;
   for(var k=0;k<PR.length;k++){var t=PR[k].im*60;if(t>now){best=t;bestIdx=k;break;}}
   if(best===null){best=PR[0].im*60+86400;bestIdx=0;}   // after Isha: tomorrow's Fajr
-  document.getElementById('cd').textContent=fmt(best-now);
+  document.getElementById('cd').innerHTML=sevenSeg(fmt(best-now),'#ffffff');
   document.getElementById('nxN').textContent=PR[bestIdx].n+' · '+PR[bestIdx].e;
 
   var hl=null;
