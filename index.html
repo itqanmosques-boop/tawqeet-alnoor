@@ -20,7 +20,7 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .hname{font-family:'Amiri',serif;font-weight:700;font-size:6.2cqh;color:#f2d27a;line-height:1;text-shadow:0 .3cqh .6cqh rgba(0,0,0,.6)}
 .hen{font-family:'Cairo',sans-serif;font-weight:900;font-size:1.9cqh;letter-spacing:.6cqh;color:#d9b45a;margin-top:.6cqh}
 #cdBox{left:28.5%;top:31.2%;width:42.2%;height:19.8%;justify-content:center}
-.cdLabel{font-size:2.4cqh;color:#cfe6ff}
+.cdEn{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3cqh;letter-spacing:.35cqh;color:#e8c46a;margin-top:.8cqh}
 .cdLabel .en{color:#7ec8ff;font-size:2cqh;margin-top:.4cqh}
 #cd{height:9.5cqh;width:70%;margin:.4cqh auto;direction:ltr}
 .p{position:absolute;top:53.1%;height:33.2%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:1cqh .4cqh}
@@ -60,8 +60,9 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
     <div class="hen">AN-NUR MOSQUE</div>
   </div>
   <div class="cover" id="cdBox">
-    <div class="cdLabel">الإقامة القادمة: <span id="nxN"></span><div class="en">Next Iqama</div></div>
     <div id="cd">--:--:--</div>
+    <div class="cdEn">NEXT PRAYER IQAMA COUNTDOWN</div>
+    <span id="nxN" style="display:none"></span>
   </div>
   <div id="grid"></div>
 </div>
