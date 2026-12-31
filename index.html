@@ -18,7 +18,7 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 .name .en{font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3vh;letter-spacing:.15vw;color:#d9b45a;margin-top:.4vh}
 .app{font-size:1.8vh;color:#7ec8ff;min-width:16vw}
 .app b{display:block;font-size:2.2vh;color:#f2d27a}
-.dates{display:flex;justify-content:space-between;font-size:2vh;color:#cfe6ff}
+.dates{display:flex;flex-direction:column;align-items:flex-end;min-width:16vw;font-size:2vh;color:#cfe6ff}
 #cdWrap{text-align:center;border:.25vh solid #7ec8ff;border-radius:1.5vh;padding:1.6vh 1vw;background:rgba(10,22,56,.88)}
 .cdLabel{font-size:2.4vh;color:#cfe6ff}
 .cdLabel .en{color:#7ec8ff;font-size:2vh;margin-top:.3vh}
@@ -26,6 +26,7 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 #grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4vw;min-height:0;width:100%}
 .p{min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-around;border:.25vh solid #d9b45a;border-radius:1.6vh;background:linear-gradient(180deg,rgba(20,40,100,.9),rgba(8,18,50,.95));padding:1.5vh .6vw}
 .p.on{background:linear-gradient(180deg,#3a2a08,#1c1404);box-shadow:0 0 3vh #f2d27a;border-color:#fff3cf}
+.p.sun{border-color:#7ec8ff}
 .pn{font-family:'Amiri',serif;font-weight:700;font-size:4.6vh;color:#f2d27a;line-height:1.1}
 .pe{font-family:'Cairo',sans-serif;font-weight:700;font-size:2vh;letter-spacing:.1vw;color:#d9b45a}
 .lb{font-size:1.9vh;color:#7ec8ff;margin-top:1vh}
@@ -45,7 +46,7 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
       <div class="ar">مسجد النور</div>
       <div class="en">AN-NUR MOSQUE</div>
     </div>
-    <div class="dates" style="flex-direction:column;align-items:flex-end;min-width:16vw">
+    <div class="dates">
       <div id="gDate"></div>
       <div id="hDate"></div>
     </div>
@@ -65,27 +66,38 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 </div>
 
 <script>
-// Sample times (replace with the real timetable source later)
-var DAY=[
- {n:'الفجر',e:'FAJR',a:'05:12',i:'05:35'},
- {n:'الظهر',e:'DHUHR',a:'12:45',i:'13:00'},
- {n:'العصر',e:'ASR',a:'16:15',i:'16:30'},
- {n:'المغرب',e:'MAGHRIB',a:'18:50',i:'18:57'},
- {n:'العشاء',e:'ISHA',a:'20:20',i:'20:40'},
- {n:'الجمعة',e:"JUMU'AH",a:'12:30',i:'13:15'}
+// Sample times (placeholders; replace with the real timetable source later)
+var BASE=[
+ {k:'fajr',   n:'الفجر',   e:'FAJR',    a:'05:12', i:'05:35'},
+ {k:'shuruq', n:'الشروق',  e:'SUNRISE', a:'06:25'},
+ {k:'dhuhr',  n:'الظهر',   e:'DHUHR',   a:'12:45', i:'13:00'},
+ {k:'asr',    n:'العصر',   e:'ASR',     a:'16:15', i:'16:30'},
+ {k:'maghrib',n:'المغرب',  e:'MAGHRIB', a:'18:50', i:'18:57'},
+ {k:'isha',   n:'العشاء',  e:'ISHA',    a:'20:20', i:'20:40'}
 ];
+var JUMUAH={k:'dhuhr',n:'الجمعة',e:"JUMU'AH",a:'12:30',i:'13:15'};
+
+function todayList(){
+  var fri=new Date().getDay()===5;   // Friday: Dhuhr becomes Jumu'ah
+  return BASE.map(function(p){return (fri&&p.k==='dhuhr')?JUMUAH:p;});
+}
+
+var P=todayList();
 var grid=document.getElementById('grid');
-DAY.forEach(function(p,k){
+P.forEach(function(p,idx){
   var d=document.createElement('div');
-  d.className='p';d.id='p'+k;
+  d.className='p'+(p.k==='shuruq'?' sun':'');d.id='p'+idx;
+  var iq=p.i
+    ? '<div class="lb">الإقامة · Iqama</div><div class="iq">'+p.i+'</div>'
+    : '<div class="lb">&nbsp;</div><div class="iq">&nbsp;</div>';
+  var adLabel=p.k==='shuruq'?'الشروق · Sunrise':'الأذان · Adhan';
   d.innerHTML='<div class="pn">'+p.n+'</div><div class="pe">'+p.e+'</div>'+
-    '<div class="lb">الأذان · Adhan</div><div class="tm">'+p.a+'</div>'+
-    '<div class="lb">الإقامة · Iqama</div><div class="iq">'+p.i+'</div>';
+    '<div class="lb">'+adLabel+'</div><div class="tm">'+p.a+'</div>'+iq;
   grid.appendChild(d);
 });
 
 function mins(t){var x=t.split(':');return +x[0]*60+ +x[1];}
-function nowMin(){
+function nowSec(){
   var q=new URLSearchParams(location.search).get('now');
   if(q){return mins(q)*60;}
   var d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
@@ -93,23 +105,25 @@ function nowMin(){
 function pad(n){return (n<10?'0':'')+n;}
 function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return pad(h)+':'+pad(m)+':'+pad(c);}
 
+// prayers that have an iqama (Shuruq excluded)
+var PR=P.filter(function(p){return !!p.i;});
+
 function tick(){
-  var now=nowMin();
-  // next iqama among the five daily prayers (Jumu'ah panel is shown but not counted)
-  var list=DAY.slice(0,5),best=null,bestIdx=-1;
-  for(var k=0;k<5;k++){var t=mins(list[k].i)*60;if(t>now){best=t;bestIdx=k;break;}}
-  var nxtName='';
-  if(best===null){ // after Isha: next is tomorrow's Fajr
-    best=mins(list[0].i)*60+86400; bestIdx=0;
-  }
-  nxtName=list[bestIdx].n+' · '+list[bestIdx].e;
+  var now=nowSec(),best=null,bestIdx=-1;
+  for(var k=0;k<PR.length;k++){var t=mins(PR[k].i)*60;if(t>now){best=t;bestIdx=k;break;}}
+  if(best===null){best=mins(PR[0].i)*60+86400;bestIdx=0;} // after Isha: tomorrow's Fajr
   document.getElementById('cd').textContent=fmt(best-now);
-  document.getElementById('nxN').textContent=nxtName;
-  // highlight the next adhan panel
-  var hl=-1;
-  for(var j=0;j<5;j++){if(mins(DAY[j].a)*60>now){hl=j;break;}}
-  for(var q=0;q<6;q++){document.getElementById('p'+q).classList.toggle('on',q===hl);}
+  document.getElementById('nxN').textContent=PR[bestIdx].n+' · '+PR[bestIdx].e;
+
+  // highlight the next adhan among prayers with iqama
+  var hl=null;
+  for(var j=0;j<P.length;j++){
+    if(!P[j].i){continue;}
+    if(mins(P[j].a)*60>now){hl=j;break;}
+  }
+  P.forEach(function(p,q){document.getElementById('p'+q).classList.toggle('on',q===hl);});
 }
+
 var d=new Date();
 document.getElementById('gDate').textContent=d.toLocaleDateString('ar-OM',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 try{document.getElementById('hDate').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(d);}catch(e){}
