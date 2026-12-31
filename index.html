@@ -41,8 +41,8 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
 .tm{height:4.4cqh;width:92%;direction:ltr}
 .iq{height:5.2cqh;width:92%;direction:ltr}
 
-#dates{position:absolute;left:28.5%;top:50.4%;width:42.2%;height:2.4%;display:flex;justify-content:center;align-items:center;gap:2.5cqh;text-align:center;font-size:1.7cqh;color:#f2d27a;text-shadow:0 .15cqh 0 #3b230f;z-index:3;white-space:nowrap;container-type:normal}
-#dates .hj{font-family:'Amiri',serif;font-weight:700;font-size:1.9cqh;color:#ffe3a3}
+#dates{display:flex;justify-content:center;align-items:center;gap:2.5cqh;margin-top:.8cqh;font-family:'Cairo',sans-serif;font-weight:700;font-size:2.3cqh;letter-spacing:.2cqh;color:#e8c46a;text-shadow:0 .15cqh 0 #3b230f;white-space:nowrap}
+#dates .hj{font-family:'Amiri',serif;font-weight:700;font-size:2.9cqh;color:#ffe3a3}
 #gearBtn{position:absolute;right:1.5vw;top:2vh;background:rgba(0,0,0,.45);border:.25vh solid #d9b45a;color:#f2d27a;border-radius:1.2vh;width:6vh;height:6vh;font-size:3vh;cursor:pointer;z-index:3}
 
 /* settings panel */
@@ -72,12 +72,11 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
   </div>
   <div class="cover" id="cdBox">
     <div id="cd">--:--:--</div>
-    <div class="cdEn">NEXT PRAYER IQAMA COUNTDOWN</div>
+    <div id="dates">
+      <div id="gDate"></div>
+      <div class="hj" id="hDate"></div>
+    </div>
     <span id="nxN" style="display:none"></span>
-  </div>
-  <div id="dates">
-    <div id="gDate"></div>
-    <div class="hj" id="hDate"></div>
   </div>
   <div id="grid"></div>
 </div>
