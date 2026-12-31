@@ -61,6 +61,7 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 #setPanel.open{display:flex}
 #setBox{width:min(70vw,640px);background:#0b1430;border:.3vh solid #d9b45a;border-radius:2vh;padding:3vh 3vw;display:flex;flex-direction:column;gap:2vh;font-size:2.4vh}
 #setBox h3{font-family:'Amiri',serif;color:#f2d27a;font-size:4vh}
+#setBox .offTitle{color:#7ec8ff;font-size:2.2vh}
 #setBox label{display:flex;justify-content:space-between;align-items:center;gap:2vw}
 #setBox input{width:12vh;font:inherit;font-size:2.6vh;background:#040814;color:#fff;border:.2vh solid #7ec8ff;border-radius:1vh;padding:.8vh;text-align:center}
 #setBox .btns{display:flex;gap:2vw;justify-content:flex-end}
@@ -109,8 +110,12 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 <div id="setPanel">
   <div id="setBox">
     <h3>الإعدادات · Settings</h3>
-    <label>فرق الإقامة بعد الأذان (دقيقة) <small>Iqama after adhan (min)</small>
-      <input type="number" id="sOff" min="0" max="90" step="1"></label>
+    <div class="offTitle">فرق الإقامة بعد الأذان (دقيقة) · Iqama after adhan (min)</div>
+    <label>الفجر · Fajr <input type="number" id="o_fajr" min="0" max="90" step="1"></label>
+    <label>الظهر · Dhuhr (والجمعة) <input type="number" id="o_dhuhr" min="0" max="90" step="1"></label>
+    <label>العصر · Asr <input type="number" id="o_asr" min="0" max="90" step="1"></label>
+    <label>المغرب · Maghrib <input type="number" id="o_maghrib" min="0" max="90" step="1"></label>
+    <label>العشاء · Isha <input type="number" id="o_isha" min="0" max="90" step="1"></label>
     <div class="btns">
       <button class="ghost" id="sCancel">إلغاء · Cancel</button>
       <button id="sSave">حفظ · Save</button>
@@ -121,8 +126,8 @@ html,body{height:100%;background:#040814;overflow:hidden;color:#fff3cf;font-fami
 // ===== Prayer times: same calculation as Itqan (Oman Ministry method, Muscat) =====
 var OM_METHOD={f:18,i:18,adj:{dhuhr:5,asr:5,maghrib:5}};
 var LOC={lat:23.5880,lng:58.3829,tz:4};          // Muscat
-var IQAMA_OFFSET=15;                              // default minutes after adhan (changed in Settings)
-try{var _o=localStorage.getItem('tawqeet.iqOff');if(_o!==null&&isFinite(+_o))IQAMA_OFFSET=+_o;}catch(e){}
+var IQAMA_OFF={fajr:25,dhuhr:20,asr:20,maghrib:10,isha:10}; // minutes after adhan (set in Settings)
+try{var _o=JSON.parse(localStorage.getItem('tawqeet.iqOff')||'null');if(_o)for(var _k in IQAMA_OFF){if(isFinite(+_o[_k]))IQAMA_OFF[_k]=+_o[_k];}}catch(e){}
 var ORDER=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 
 // ---- Itqan calculation (copied unchanged) ----
@@ -189,7 +194,7 @@ function buildToday(){
   var list=BASE.map(function(b){
     var a=M[b.k];
     var row={k:b.k,n:b.n,e:b.e,am:a};
-    if(b.k!=='sunrise'){row.im=a+IQAMA_OFFSET;}
+    if(b.k!=='sunrise'){row.im=a+IQAMA_OFF[b.k];}
     return row;
   });
   if(fri){ // Friday: Dhuhr becomes Jumu'ah
@@ -240,12 +245,17 @@ function tick(){
 
 // settings
 var panel=document.getElementById('setPanel');
-document.getElementById('gearBtn').onclick=function(){document.getElementById('sOff').value=IQAMA_OFFSET;panel.classList.add('open');};
+document.getElementById('gearBtn').onclick=function(){for(var k in IQAMA_OFF){document.getElementById('o_'+k).value=IQAMA_OFF[k];}panel.classList.add('open');};
 document.getElementById('sCancel').onclick=function(){panel.classList.remove('open');};
 document.getElementById('sSave').onclick=function(){
-  var v=parseInt(document.getElementById('sOff').value,10);
-  if(!isFinite(v)||v<0||v>90){alert('أدخل رقمًا بين 0 و 90');return;}
-  try{localStorage.setItem('tawqeet.iqOff',String(v));}catch(e){}
+  var out={},ok=true;
+  for(var k in IQAMA_OFF){
+    var v=parseInt(document.getElementById('o_'+k).value,10);
+    if(!isFinite(v)||v<0||v>90){ok=false;break;}
+    out[k]=v;
+  }
+  if(!ok){alert('أدخل أرقامًا بين 0 و 90');return;}
+  try{localStorage.setItem('tawqeet.iqOff',JSON.stringify(out));}catch(e){}
   location.reload();
 };
 
