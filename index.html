@@ -100,6 +100,10 @@ html,body{height:100%;background:#000;overflow:hidden;color:#fff3cf;font-family:
     </div>
   </div>
 </div>
+<div id="friBox" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:4;padding:.9vh 3vw;text-align:center;background:rgba(8,16,30,.86);border-top:1px solid rgba(243,213,138,.55);color:#fff">
+  <div style="font-family:'Amiri',serif;font-weight:700;font-size:clamp(14px,2.6vh,22px);color:#f3d58a">يوم الجمعة المبارك</div>
+  <div id="friText" style="font-size:clamp(13px,2.3vh,18px);line-height:1.6"></div>
+</div>
 <script>
 // ===== Prayer times: same calculation as Itqan (Oman Ministry method, Muscat) =====
 var OM_METHOD={f:18,i:18,adj:{dhuhr:5,asr:5,maghrib:5}};
@@ -213,7 +217,7 @@ function buildToday(){
       if(list[i].k==='dhuhr'){list[i]={k:'dhuhr',n:'الجمعة',e:"JUMU'AH",am:list[i].am,im:list[i].im};}
     }
   }
-  return {rows:list,sec:p.hour*3600+p.minute*60+p.second};
+  return {rows:list,sec:p.hour*3600+p.minute*60+p.second,isFri:fri};
 }
 
 var grid=document.getElementById('grid');
@@ -248,8 +252,23 @@ function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return p
 
 var PR=T.rows.filter(function(r){return r.im!=null;});
 
+var FRI_MSGS=[
+  'تذكير: اقرأ سورة الكهف اليوم، فهي نور لك فيما بين الجمعتين.',
+  'الاغتسال يوم الجمعة سنة مؤكدة، ومن بكّر واغتسل فله فضل عظيم.',
+  'أكثر من الصلاة والسلام على النبي ﷺ، فهي تُعرض عليه يوم الجمعة.',
+  'بكّر إلى المسجد، واحرص على الصف الأول، فالتبكير من أسباب الأجر.',
+  'أنصت للخطبة ولا تتكلم، فمن لغا فلا جمعة له.',
+  'في يوم الجمعة ساعة استجابة، فاجتهد في الدعاء آخر ساعة بعد العصر.',
+  'أكثر من قول: سبحان الله وبحمده، سبحان الله العظيم.'
+];
 function tick(){
   var now=nowSec(),best=null,bestIdx=-1;
+  if(T.isFri){
+    document.getElementById('friBox').style.display='block';
+    document.getElementById('friText').textContent=FRI_MSGS[Math.floor(Math.floor(now/60)/5)%FRI_MSGS.length];
+  }else{
+    document.getElementById('friBox').style.display='none';
+  }
   for(var k=0;k<PR.length;k++){var t=PR[k].im*60;if(t>now){best=t;bestIdx=k;break;}}
   if(best===null){best=PR[0].im*60+86400;bestIdx=0;}   // after Isha: tomorrow's Fajr
   document.getElementById('cd').innerHTML=sevenSeg(fmt(best-now),'#ffffff');
